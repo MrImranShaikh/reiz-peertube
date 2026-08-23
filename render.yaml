@@ -1,0 +1,107 @@
+services:
+  - type: web
+    name: reiz-peertube
+    runtime: docker
+    plan: standard
+    region: frankfurt
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/v1/server/config
+    autoDeploy: true
+
+    disk:
+      name: peertube-data
+      mountPath: /data
+      sizeGB: 10
+
+    envVars:
+      - key: PORT
+        value: "10000"
+
+      - key: NODE_ENV
+        value: production
+
+      - key: PEERTUBE_LISTEN_HOSTNAME
+        value: 0.0.0.0
+
+      - key: PEERTUBE_LISTEN_PORT
+        value: "10000"
+
+      - key: PEERTUBE_WEBSERVER_HOSTNAME
+        value: video.reiz.app
+
+      - key: PEERTUBE_WEBSERVER_PORT
+        value: "443"
+
+      - key: PEERTUBE_WEBSERVER_HTTPS
+        value: "true"
+
+      - key: PEERTUBE_SECRET
+        generateValue: true
+
+      - key: PEERTUBE_DB_HOSTNAME
+        fromDatabase:
+          name: reiz-peertube-db
+          property: host
+
+      - key: PEERTUBE_DB_PORT
+        fromDatabase:
+          name: reiz-peertube-db
+          property: port
+
+      - key: PEERTUBE_DB_NAME
+        fromDatabase:
+          name: reiz-peertube-db
+          property: database
+
+      - key: PEERTUBE_DB_USERNAME
+        fromDatabase:
+          name: reiz-peertube-db
+          property: user
+
+      - key: PEERTUBE_DB_PASSWORD
+        fromDatabase:
+          name: reiz-peertube-db
+          property: password
+
+      - key: PEERTUBE_DB_SSL
+        value: "true"
+
+      - key: PEERTUBE_REDIS_HOSTNAME
+        fromService:
+          name: reiz-peertube-redis
+          type: keyvalue
+          property: host
+
+      - key: PEERTUBE_REDIS_PORT
+        fromService:
+          name: reiz-peertube-redis
+          type: keyvalue
+          property: port
+
+      - key: PEERTUBE_REDIS_ENABLE_TLS
+        value: "false"
+
+      - key: PEERTUBE_TRUST_PROXY
+        value: '["loopback"]'
+
+      - key: PEERTUBE_ADMIN_EMAIL
+        sync: false
+
+      - key: PT_INITIAL_ROOT_PASSWORD
+        sync: false
+
+  - type: keyvalue
+    name: reiz-peertube-redis
+    plan: starter
+    region: frankfurt
+    ipAllowList: []
+    maxmemoryPolicy: noeviction
+
+databases:
+  - name: reiz-peertube-db
+    databaseName: peertube
+    user: peertube
+    plan: basic-1gb
+    region: frankfurt
+    diskSizeGB: 15
